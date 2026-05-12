@@ -1,0 +1,29 @@
+/target
+**/*.rs.bk
+Cargo.lock.bak
+
+# macOS junk
+.DS_Store
+
+# Site build output and deps
+/site/dist
+/site/node_modules
+
+# Generated icon assets (regenerated via `make icon`)
+/icon/AppIcon.iconset
+/icon/AppIcon.icns
+
+# Python sidecar caches
+__pycache__/
+*.pyc
+.venv/
+python/.venv/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Logs / scratch
+*.log
+/tmp
