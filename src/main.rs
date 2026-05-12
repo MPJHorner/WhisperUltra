@@ -53,12 +53,16 @@ fn main() -> ExitCode {
         .spawn(move || updater::run(update_event_tx))
         .expect("spawn updater thread");
 
+    // Settings window starts visible: with LSUIElement=true there's no Dock
+    // icon and the menu-bar item isn't yet click-driven, so hiding the window
+    // on launch means a first-time user sees nothing on screen. Close the
+    // window to send the app to the background — relaunch (or open from
+    // Spotlight) to bring it back. Real NSStatusItem menus are a v0.2 thing.
     let viewport = egui::ViewportBuilder::default()
         .with_title("Whisper Ultra")
         .with_inner_size([520.0, 360.0])
         .with_min_inner_size([420.0, 280.0])
-        .with_resizable(true)
-        .with_visible(false); // start hidden; menubar pops it open on demand
+        .with_resizable(true);
     let options = eframe::NativeOptions {
         viewport,
         persist_window: true,
