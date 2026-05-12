@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="-apple-system, system-ui, sans-serif">
+  <rect width="1600" height="1000" fill="#0a0b18"/>
+  <g opacity=".22" fill="#d7dce8">
+    <rect x="325" y="126" width="590" height="16" rx="8"/>
+    <rect x="325" y="168" width="820" height="14" rx="7" opacity=".55"/>
+    <rect x="325" y="206" width="710" height="14" rx="7" opacity=".38"/>
+    <rect x="325" y="244" width="470" height="14" rx="7" opacity=".26"/>
+    <rect x="325" y="294" width="890" height="12" rx="6" opacity=".18"/>
+  </g>
+  <g transform="translate(350 350)">
+    <rect width="900" height="120" rx="21" fill="#111321"/>
+    <rect x="1" y="1" width="898" height="118" rx="20" fill="none" stroke="#2b3045"/>
+    <circle cx="58" cy="43" r="20" fill="#ff3b45" opacity=".13"/>
+    <circle cx="58" cy="43" r="13" fill="#ff3b45" opacity=".22"/>
+    <circle cx="58" cy="43" r="7" fill="#ff4750"/>
+    <text x="90" y="48" fill="#aab0bf" font-size="20" font-weight="700" letter-spacing="2" font-variant="small-caps">Listening…</text>
+    <text x="90" y="88" fill="#f7f8ff" font-size="31" font-weight="500">hello world this is a test of whisper ult</text>
+    <text x="704" y="88" fill="#d8dcff" font-size="31" font-weight="500" opacity=".78">▌</text>
+  </g>
+  <g transform="translate(350 565)">
+    <rect width="900" height="120" rx="21" fill="#111321"/>
+    <rect x="1" y="1" width="898" height="118" rx="20" fill="none" stroke="#2b3045"/>
+    <circle cx="58" cy="43" r="20" fill="#28d96d" opacity=".12"/>
+    <circle cx="58" cy="43" r="13" fill="#28d96d" opacity=".22"/>
+    <circle cx="58" cy="43" r="7" fill="#35e879"/>
+    <text x="90" y="48" fill="#aab0bf" font-size="20" font-weight="700" letter-spacing="2" font-variant="small-caps">Pasted</text>
+    <text x="90" y="88" fill="#f7f8ff" font-size="31" font-weight="500">Hello world. This is a test of Whisper Ultra.</text>
+  </g>
+</svg>

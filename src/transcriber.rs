@@ -165,6 +165,38 @@ fn runtime_python() -> Result<PathBuf> {
     Ok(runtime_dir()?.join(".venv/bin/python"))
 }
 
+/// PATH that includes the common spots a user's `uv` / Homebrew Python live.
+///
+/// A `.app` launched from `/Applications` inherits launchd's stripped-down
+/// PATH (`/usr/bin:/bin:/usr/sbin:/sbin`), so `~/.local/bin/uv` and
+/// `/opt/homebrew/bin/python3` are invisible. Without this fix the
+/// transcriber silently fails to bootstrap on a fresh GUI launch.
+fn augmented_path() -> String {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let extras = [
+        format!("{home}/.local/bin"),
+        "/opt/homebrew/bin".into(),
+        "/opt/homebrew/opt/python@3.12/libexec/bin".into(),
+        "/opt/homebrew/opt/python@3.11/libexec/bin".into(),
+        "/usr/local/bin".into(),
+    ];
+    let mut path = std::env::var("PATH").unwrap_or_default();
+    for p in extras {
+        if !path.split(':').any(|seg| seg == p) {
+            path = format!("{path}:{p}");
+        }
+    }
+    path
+}
+
+/// Spawn a `Command` with an augmented PATH so user-installed `uv`/`python3`
+/// resolve under the .app launch context.
+fn cmd(program: &str) -> Command {
+    let mut c = Command::new(program);
+    c.env("PATH", augmented_path());
+    c
+}
+
 /// Make sure the managed venv exists and has `parakeet-mlx` installed.
 /// Uses `uv` if available, otherwise falls back to the system `python3 -m venv`.
 fn bootstrap_runtime() -> Result<()> {
@@ -175,9 +207,9 @@ fn bootstrap_runtime() -> Result<()> {
     }
     std::fs::create_dir_all(&dir)?;
 
-    let uv_ok = Command::new("uv").arg("--version").output().is_ok();
+    let uv_ok = cmd("uv").arg("--version").output().is_ok();
     if uv_ok {
-        let status = Command::new("uv")
+        let status = cmd("uv")
             .args(["venv", ".venv", "--python", "3.11"])
             .current_dir(&dir)
             .status()
@@ -185,7 +217,7 @@ fn bootstrap_runtime() -> Result<()> {
         if !status.success() {
             return Err(anyhow!("uv venv exited with {status}"));
         }
-        let status = Command::new("uv")
+        let status = cmd("uv")
             .args(["pip", "install", "parakeet-mlx", "numpy"])
             .current_dir(&dir)
             .env("VIRTUAL_ENV", dir.join(".venv"))
@@ -195,7 +227,7 @@ fn bootstrap_runtime() -> Result<()> {
             return Err(anyhow!("uv pip install exited with {status}"));
         }
     } else {
-        let status = Command::new("python3")
+        let status = cmd("python3")
             .args(["-m", "venv", ".venv"])
             .current_dir(&dir)
             .status()

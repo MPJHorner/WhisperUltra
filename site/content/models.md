@@ -8,7 +8,7 @@ description: The Parakeet variants Whisper Ultra ships with, their size and accu
 Whisper Ultra ships with two Parakeet variants from
 [`mlx-community`](https://huggingface.co/mlx-community) on Hugging Face.
 The first time you switch to a variant the weights stream in and cache under
-`~/Library/Application Support/WhisperUltra/models/`. Subsequent runs are
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/models/`. Subsequent runs are
 instant.
 
 | Setting     | HF model                                       | Size on disk | First-load time (M1 Air) | Latency per second of audio (M1 Air) |
@@ -42,7 +42,7 @@ The models are downloaded via Hugging Face's standard cache layout. To clear
 both variants:
 
 ```bash
-rm -rf "$HOME/Library/Application Support/WhisperUltra/models"
+rm -rf "$HOME/Library/Application Support/com.MPJHorner.WhisperUltra/models"
 ```
 
 Whisper Ultra will re-download whichever model is selected on the next run.

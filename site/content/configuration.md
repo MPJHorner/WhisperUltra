@@ -6,7 +6,7 @@ description: Every Whisper Ultra setting, what it does, and what file it lives i
 # Preferences
 
 Whisper Ultra stores its preferences in a single JSON file at
-`~/Library/Application Support/WhisperUltra/settings.json`. The GUI is a thin
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/settings.json`. The GUI is a thin
 wrapper over this file — every setting has a default, so deleting the file
 returns you to a known-good state.
 
@@ -67,9 +67,9 @@ Whisper Ultra writes this back when you dismiss the banner so we don't nag.
 
 | Path                                                                | Purpose                          |
 |---------------------------------------------------------------------|----------------------------------|
-| `~/Library/Application Support/WhisperUltra/settings.json`          | this file                        |
-| `~/Library/Application Support/WhisperUltra/runtime/.venv/`         | managed Python venv              |
-| `~/Library/Application Support/WhisperUltra/models/`                | Parakeet weights cache           |
-| `~/Library/Application Support/WhisperUltra/logs/sidecar.log`       | Python sidecar stderr            |
+| `~/Library/Application Support/com.MPJHorner.WhisperUltra/settings.json`          | this file                        |
+| `~/Library/Application Support/com.MPJHorner.WhisperUltra/runtime/.venv/`         | managed Python venv              |
+| `~/Library/Application Support/com.MPJHorner.WhisperUltra/models/`                | Parakeet weights cache           |
+| `~/Library/Application Support/com.MPJHorner.WhisperUltra/logs/sidecar.log`       | Python sidecar stderr            |
 
 To reset everything, quit Whisper Ultra and `rm -rf` the directory above.

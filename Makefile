@@ -67,6 +67,11 @@ icon/AppIcon.icns: icon/icon.svg
 .PHONY: icon
 icon: icon/AppIcon.icns ## Rasterise icon/icon.svg -> icon/AppIcon.icns
 
+.PHONY: screenshot
+screenshot: ## Rasterise docs/screenshot-hud.svg -> docs/screenshot-hud.png (+ site/static)
+	$(CARGO) run --bin screenshot-gen --features icon-tool
+	cp docs/screenshot-hud.png site/static/screenshot-hud.png
+
 .PHONY: app
 app: icon/AppIcon.icns ## Build WhisperUltra.app for the host architecture
 	./mac/build-app.sh

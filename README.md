@@ -15,6 +15,8 @@ A snappy, hotkey-first macOS dictation app. Hold a key, talk, and your words lan
 
 > **Full documentation: [mpjhorner.github.io/WhisperUltra](https://mpjhorner.github.io/WhisperUltra/)** · [Install](https://mpjhorner.github.io/WhisperUltra/install/) · [Quick start](https://mpjhorner.github.io/WhisperUltra/quick-start/) · [Preferences](https://mpjhorner.github.io/WhisperUltra/configuration/) · [Models](https://mpjhorner.github.io/WhisperUltra/models/) · [Changelog](https://mpjhorner.github.io/WhisperUltra/changelog/)
 
+![Whisper Ultra HUD shown in two states: the listening state with a red recording dot and the partial transcript 'hello world this is a test of whisper ult' with a typing cursor; below, the pasted state with a green dot and the final transcript 'Hello world. This is a test of Whisper Ultra.'](docs/screenshot-hud.png)
+
 ## Why
 
 WhisperFlow needs an internet round-trip and $15/month. SuperWhisper is closed-source and still pulls Whisper. macOS Dictation is inline-only and won't paste into half the apps you actually use. Whisper Ultra is the local-first alternative: a real Mac menu-bar app that runs **Parakeet-TDT** on the GPU via MLX, shows the partial transcription in a tiny floating HUD as you speak, copies the final text to your clipboard, and synthesises a ⌘V into whichever app owns focus. Your microphone audio never leaves the machine.
@@ -50,7 +52,7 @@ your clipboard *and* in whichever app had focus.
 | Quit                          | menu bar → Quit   |
 
 Every binding is rebindable in **Preferences** (settings persist at
-`~/Library/Application Support/WhisperUltra/settings.json`).
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/settings.json`).
 
 ## What it does
 
@@ -64,7 +66,7 @@ Every binding is rebindable in **Preferences** (settings persist at
   synthetic ⌘V is sent to the focused app. Works in iMessage, Slack, VS Code,
   any browser field, your shell. No app integration needed.
 - **Self-provisioning runtime** — first launch creates a managed Python venv
-  under `~/Library/Application Support/WhisperUltra/runtime/` using
+  under `~/Library/Application Support/com.MPJHorner.WhisperUltra/runtime/` using
   [`uv`](https://docs.astral.sh/uv/) and installs `parakeet-mlx`. You do not
   manage pip dependencies.
 - **In-app update check** — once a day, polls the GitHub Releases API and
@@ -80,14 +82,14 @@ Every binding is rebindable in **Preferences** (settings persist at
 | `large`     | `mlx-community/parakeet-tdt-1.1b-v2`      | ~2.3 GB      | ~250 ms                      |
 
 The model downloads on first use under
-`~/Library/Application Support/WhisperUltra/models/`. Switching variants in
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/models/`. Switching variants in
 **Preferences** reloads the sidecar in place — no app restart.
 
 Full reference: [Models](https://mpjhorner.github.io/WhisperUltra/models/).
 
 ## Configuration
 
-`~/Library/Application Support/WhisperUltra/settings.json` is auto-created on
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/settings.json` is auto-created on
 first run. Open **Preferences** to edit through the GUI, or hand-edit:
 
 ```json

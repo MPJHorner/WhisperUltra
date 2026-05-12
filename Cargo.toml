@@ -26,6 +26,11 @@ name = "icon-gen"
 path = "tools/icon-gen.rs"
 required-features = ["icon-tool"]
 
+[[bin]]
+name = "screenshot-gen"
+path = "tools/screenshot-gen.rs"
+required-features = ["icon-tool"]
+
 [features]
 default = []
 icon-tool = ["dep:resvg", "dep:usvg", "dep:tiny-skia"]

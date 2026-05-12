@@ -20,7 +20,7 @@ Short version:
 ## What's on disk
 
 Whisper Ultra writes only to its app support directory:
-`~/Library/Application Support/WhisperUltra/`.
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/`.
 
 | File                          | Contents                                                           |
 |-------------------------------|--------------------------------------------------------------------|

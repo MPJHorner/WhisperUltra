@@ -29,8 +29,8 @@ layout: home
     <span><strong>0 telemetry</strong> · runs offline</span>
   </div>
 
-  <figure class="hero-figure" style="max-width: 360px; background: transparent; border: 0; box-shadow: none; margin-top: 24px;">
-    <img src="{{base}}/icon-512.png" alt="Whisper Ultra app icon — four white sound-wave bars on a violet→indigo macOS squircle" width="360" height="360" />
+  <figure class="hero-figure">
+    <img src="{{base}}/screenshot-hud.png" alt="Whisper Ultra HUD shown in two states: on top, the listening state with a red recording dot and the partial transcript 'hello world this is a test of whisper ult' with a typing cursor; below, the pasted state with a green dot and the final transcript 'Hello world. This is a test of Whisper Ultra.'" width="1600" height="1000" />
   </figure>
 </section>
 

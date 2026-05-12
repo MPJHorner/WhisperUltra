@@ -33,7 +33,7 @@ with ⌘V.
 The Python sidecar didn't come up. Open the log:
 
 ```bash
-open "$HOME/Library/Application Support/WhisperUltra/logs/sidecar.log"
+open "$HOME/Library/Application Support/com.MPJHorner.WhisperUltra/logs/sidecar.log"
 ```
 
 Common causes:
@@ -47,7 +47,7 @@ Common causes:
 - **`no module named parakeet_mlx`** — the venv exists but the install failed.
   Nuke it:
   ```bash
-  rm -rf "$HOME/Library/Application Support/WhisperUltra/runtime"
+  rm -rf "$HOME/Library/Application Support/com.MPJHorner.WhisperUltra/runtime"
   ```
   Whisper Ultra will provision it again on the next utterance.
 - **`python3: command not found`** on a fresh macOS install. Install Xcode
@@ -68,7 +68,7 @@ reposition it (yet) — it shows up at a fixed corner so muscle memory works.
 
 ```bash
 osascript -e 'quit app "Whisper Ultra"'
-rm -rf "$HOME/Library/Application Support/WhisperUltra"
+rm -rf "$HOME/Library/Application Support/com.MPJHorner.WhisperUltra"
 open /Applications/"Whisper Ultra.app"
 ```
 

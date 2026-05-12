@@ -1,7 +1,7 @@
 # Whisper Ultra · Python sidecar
 
 The Rust app spawns `python __main__.py` against a managed venv at
-`~/Library/Application Support/WhisperUltra/runtime/.venv`. The Rust side
+`~/Library/Application Support/com.MPJHorner.WhisperUltra/runtime/.venv`. The Rust side
 provisions that venv on first launch via `uv` (or `python3 -m venv` if
 `uv` is missing) and installs the requirements below.
 

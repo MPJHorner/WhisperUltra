@@ -57,7 +57,7 @@ The first run does a few things that may need your permission:
 3. **Parakeet weights download** — ~1.1 GB; pulled from Hugging Face the first
    time the model is invoked.
 4. **Python runtime provisioning** — a managed venv under
-   `~/Library/Application Support/WhisperUltra/runtime/` with `parakeet-mlx`
+   `~/Library/Application Support/com.MPJHorner.WhisperUltra/runtime/` with `parakeet-mlx`
    installed via `uv`.
 
 After that you're done — see [Quick start]({{base}}/quick-start/).
@@ -66,7 +66,7 @@ After that you're done — see [Quick start]({{base}}/quick-start/).
 
 ```bash
 rm -rf /Applications/"Whisper Ultra.app"
-rm -rf "$HOME/Library/Application Support/WhisperUltra"
+rm -rf "$HOME/Library/Application Support/com.MPJHorner.WhisperUltra"
 ```
 
 The second command also removes the Parakeet model weights (~1.1 GB) and the
