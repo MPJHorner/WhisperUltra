@@ -69,8 +69,12 @@ Every binding is rebindable in **Preferences** (settings persist at
   under `~/Library/Application Support/com.MPJHorner.WhisperUltra/runtime/` using
   [`uv`](https://docs.astral.sh/uv/) and installs `parakeet-mlx`. You do not
   manage pip dependencies.
-- **In-app update check** — once a day, polls the GitHub Releases API and
-  surfaces a banner with a Download button. One networked feature, no telemetry.
+- **In-app auto-update** — once a day Whisper Ultra polls the GitHub Releases
+  API. When a newer release exists you get a banner with **Update now**;
+  click it and the app downloads the universal `.dmg`, hands control to a
+  detached helper script that waits for the running process to exit, swaps
+  the bundle in `/Applications`, strips quarantine, and relaunches. One
+  networked feature, no telemetry.
 - **Menu-bar only** — `LSUIElement` app, no Dock noise. The menu-bar icon is
   the entire UI surface when you're not dictating.
 
@@ -96,7 +100,7 @@ first run. Open **Preferences** to edit through the GUI, or hand-edit:
 {
   "hotkey": {
     "push_to_talk": "Alt+Space",
-    "latch_modifier": "Alt"
+    "press_mode": "hold"
   },
   "model": "standard",
   "auto_paste": true,
@@ -104,6 +108,10 @@ first run. Open **Preferences** to edit through the GUI, or hand-edit:
   "trailing_space": true
 }
 ```
+
+`press_mode` is `"hold"` by default (push-to-talk: hold the key, release to
+transcribe). Switch to `"toggle"` in Preferences for press-once-to-start,
+press-again-to-stop hands-free dictation.
 
 Every field is documented at
 [mpjhorner.github.io/WhisperUltra/configuration/](https://mpjhorner.github.io/WhisperUltra/configuration/).

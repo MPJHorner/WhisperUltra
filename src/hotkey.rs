@@ -12,10 +12,17 @@ use crossbeam_channel::Sender;
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 
-use crate::settings::PersistentSettings;
+use crate::settings::{PersistentSettings, PressMode};
 use crate::WorkerCommand;
 
 /// Entry point for the hotkey thread. Returns only on fatal error.
+///
+/// Honours [`PressMode`]:
+/// - `Hold` (default): press = start, release = stop + transcribe.
+/// - `Toggle`: each press flips between start and stop; release ignored.
+///
+/// Toggle is implemented in-thread (we just keep a `recording: bool` flag)
+/// rather than via a second hotkey, so the user keeps a single keybind.
 pub fn run(settings: PersistentSettings, tx: Sender<WorkerCommand>) {
     let manager = match GlobalHotKeyManager::new() {
         Ok(m) => m,
@@ -40,15 +47,29 @@ pub fn run(settings: PersistentSettings, tx: Sender<WorkerCommand>) {
         return;
     }
 
+    let press_mode = settings.hotkey.press_mode;
+    let mut recording = false;
     let rx = GlobalHotKeyEvent::receiver();
     loop {
         match rx.recv_timeout(Duration::from_millis(100)) {
-            Ok(event) => match event.state {
-                HotKeyState::Pressed => {
+            Ok(event) => match (press_mode, event.state) {
+                (PressMode::Hold, HotKeyState::Pressed) => {
                     let _ = tx.send(WorkerCommand::StartRecording);
                 }
-                HotKeyState::Released => {
+                (PressMode::Hold, HotKeyState::Released) => {
                     let _ = tx.send(WorkerCommand::StopRecording);
+                }
+                (PressMode::Toggle, HotKeyState::Pressed) => {
+                    if recording {
+                        let _ = tx.send(WorkerCommand::StopRecording);
+                    } else {
+                        let _ = tx.send(WorkerCommand::StartRecording);
+                    }
+                    recording = !recording;
+                }
+                (PressMode::Toggle, HotKeyState::Released) => {
+                    // Ignore release events in toggle mode — the next press
+                    // is what stops the recording.
                 }
             },
             Err(crossbeam_channel::RecvTimeoutError::Timeout) => continue,

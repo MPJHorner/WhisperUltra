@@ -29,22 +29,40 @@ impl ModelSize {
     }
 }
 
+/// How the global hotkey behaves.
+///
+/// `Hold` is the default — press = start, release = stop and transcribe.
+/// Most dictation flows want this because it makes the boundary explicit
+/// and avoids leaving the mic open by accident.
+///
+/// `Toggle` treats each press as a flip: first press starts recording,
+/// next press stops + transcribes. The release event is ignored. Useful
+/// for hands-free dictation where you want to pace yourself without
+/// physically holding the key down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum PressMode {
+    #[default]
+    Hold,
+    Toggle,
+}
+
 /// What the global hotkey watcher should be listening for. Stored as a
 /// portable string (e.g. `"Alt+Space"`) and parsed at registration time.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HotkeyBinding {
-    /// Push-to-talk: held = recording, released = transcribe + paste.
+    /// The keystroke that drives dictation.
     pub push_to_talk: String,
-    /// Optional latch: double-tap modifier toggles hands-free dictation.
-    /// `None` disables latching.
-    pub latch_modifier: Option<String>,
+    /// How the keystroke is interpreted. See [`PressMode`].
+    #[serde(default)]
+    pub press_mode: PressMode,
 }
 
 impl Default for HotkeyBinding {
     fn default() -> Self {
         Self {
             push_to_talk: "Alt+Space".into(),
-            latch_modifier: Some("Alt".into()),
+            press_mode: PressMode::Hold,
         }
     }
 }
@@ -145,10 +163,20 @@ mod tests {
     #[test]
     fn missing_fields_fall_back_to_defaults() {
         // A user who edited settings.json by hand and dropped a field.
-        let partial = r#"{ "hotkey": { "push_to_talk": "F13", "latch_modifier": null } }"#;
+        let partial = r#"{ "hotkey": { "push_to_talk": "F13" } }"#;
         let s: PersistentSettings = serde_json::from_str(partial).unwrap();
         assert_eq!(s.hotkey.push_to_talk, "F13");
+        assert_eq!(s.hotkey.press_mode, PressMode::Hold);
         assert!(s.auto_paste, "auto_paste defaults to true");
         assert!(matches!(s.model, ModelSize::Standard));
+    }
+
+    #[test]
+    fn press_mode_round_trips() {
+        let mut s = PersistentSettings::default();
+        s.hotkey.press_mode = PressMode::Toggle;
+        let encoded = serde_json::to_string(&s).unwrap();
+        let decoded: PersistentSettings = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(decoded.hotkey.press_mode, PressMode::Toggle);
     }
 }

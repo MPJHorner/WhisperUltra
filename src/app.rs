@@ -17,8 +17,9 @@ use egui::CornerRadius;
 use crate::menubar::MenuBar;
 use crate::paste;
 use crate::settings::PersistentSettings;
+use crate::updater::ReleaseInfo;
 use crate::version::{NAME, VERSION};
-use crate::{WorkerCommand, WorkerEvent};
+use crate::{UpdateStage, WorkerCommand, WorkerEvent};
 
 /// How long the HUD stays visible after a final transcription before
 /// fading out.
@@ -27,8 +28,20 @@ const HUD_LINGER: Duration = Duration::from_millis(700);
 #[derive(Clone)]
 struct Banner {
     text: String,
-    href: Option<String>,
-    dismiss: bool,
+    kind: BannerKind,
+}
+
+#[derive(Clone)]
+enum BannerKind {
+    /// Generic notice/error. Has an optional URL the user can open and a Dismiss button.
+    Notice { href: Option<String>, dismiss: bool },
+    /// Update is available. Carries the [`ReleaseInfo`] so we can fire the
+    /// download when the user clicks Update now.
+    UpdateAvailable(ReleaseInfo),
+    /// Self-update in flight; banner shows a non-dismissible spinner.
+    UpdateInFlight,
+    /// Helper has been spawned; the app is about to exit.
+    UpdateReady,
 }
 
 pub struct WhisperApp {
@@ -109,8 +122,10 @@ impl WhisperApp {
                                 text: format!(
                                     "Could not paste: {e}. Grant Accessibility permission?"
                                 ),
-                                href: None,
-                                dismiss: true,
+                                kind: BannerKind::Notice {
+                                    href: None,
+                                    dismiss: true,
+                                },
                             });
                         }
                     }
@@ -123,22 +138,35 @@ impl WhisperApp {
                     self.hud_state.error = Some(message.clone());
                     self.banner = Some(Banner {
                         text: message,
-                        href: None,
-                        dismiss: true,
+                        kind: BannerKind::Notice {
+                            href: None,
+                            dismiss: true,
+                        },
                     });
                 }
-                WorkerEvent::UpdateAvailable { version, url } => {
-                    if self.settings.last_update_seen.as_deref() == Some(version.as_str()) {
-                        continue;
-                    }
+                WorkerEvent::UpdateAvailable(info) => {
                     self.banner = Some(Banner {
-                        text: format!("Whisper Ultra {version} is available."),
-                        href: Some(url),
-                        dismiss: true,
+                        text: format!("Whisper Ultra {} is available.", info.version),
+                        kind: BannerKind::UpdateAvailable(info),
                     });
-                    self.settings.last_update_seen = Some(version);
-                    let _ = self.settings.save();
                 }
+                WorkerEvent::UpdateStage(stage) => match stage {
+                    UpdateStage::Downloading => {
+                        self.banner = Some(Banner {
+                            text: "Downloading update…".into(),
+                            kind: BannerKind::UpdateInFlight,
+                        });
+                    }
+                    UpdateStage::Ready => {
+                        self.banner = Some(Banner {
+                            text: "Quitting to apply update…".into(),
+                            kind: BannerKind::UpdateReady,
+                        });
+                    }
+                    UpdateStage::Failed => {
+                        // Error event already arrived; nothing to do.
+                    }
+                },
             }
         }
 
@@ -168,11 +196,31 @@ impl WhisperApp {
                 .num_columns(2)
                 .spacing([14.0, 10.0])
                 .show(ui, |ui| {
-                    ui.label("Push-to-talk hotkey");
+                    ui.label("Hotkey");
                     let mut hk = self.settings.hotkey.push_to_talk.clone();
                     if ui.text_edit_singleline(&mut hk).changed() {
                         self.settings.hotkey.push_to_talk = hk;
                     }
+                    ui.end_row();
+
+                    ui.label("Press mode");
+                    egui::ComboBox::from_id_salt("press_mode")
+                        .selected_text(match self.settings.hotkey.press_mode {
+                            crate::settings::PressMode::Hold => "Hold to record (push-to-talk)",
+                            crate::settings::PressMode::Toggle => "Press to toggle",
+                        })
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(
+                                &mut self.settings.hotkey.press_mode,
+                                crate::settings::PressMode::Hold,
+                                "Hold to record — release to transcribe (default)",
+                            );
+                            ui.selectable_value(
+                                &mut self.settings.hotkey.press_mode,
+                                crate::settings::PressMode::Toggle,
+                                "Press once to start, press again to stop",
+                            );
+                        });
                     ui.end_row();
 
                     ui.label("Model");
@@ -214,8 +262,10 @@ impl WhisperApp {
                     if let Err(e) = self.settings.save() {
                         self.banner = Some(Banner {
                             text: format!("Could not save settings: {e}"),
-                            href: None,
-                            dismiss: true,
+                            kind: BannerKind::Notice {
+                                href: None,
+                                dismiss: true,
+                            },
                         });
                     } else {
                         let _ = self
@@ -234,15 +284,43 @@ impl WhisperApp {
 
     fn render_banner(&mut self, ui: &mut egui::Ui, banner: Banner) {
         egui::Frame::group(ui.style()).show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(&banner.text);
-                if let Some(href) = &banner.href {
-                    if ui.link("Download").clicked() {
-                        let _ = std::process::Command::new("open").arg(href).spawn();
+                match &banner.kind {
+                    BannerKind::Notice { href, dismiss } => {
+                        if let Some(href) = href {
+                            if ui.link("Open").clicked() {
+                                let _ = std::process::Command::new("open").arg(href).spawn();
+                            }
+                        }
+                        if *dismiss && ui.button("Dismiss").clicked() {
+                            self.banner = None;
+                        }
                     }
-                }
-                if banner.dismiss && ui.button("Dismiss").clicked() {
-                    self.banner = None;
+                    BannerKind::UpdateAvailable(info) => {
+                        let info_clone = info.clone();
+                        if let Some(dmg_url) = info.dmg_url.clone() {
+                            if ui.button("Update now").clicked() {
+                                let _ = self.cmd_tx.send(WorkerCommand::PerformUpdate { dmg_url });
+                            }
+                        }
+                        if ui.link("Release notes").clicked() {
+                            let _ = std::process::Command::new("open")
+                                .arg(&info_clone.notes_url)
+                                .spawn();
+                        }
+                        if ui.button("Later").clicked() {
+                            self.settings.last_update_seen = Some(info_clone.version);
+                            let _ = self.settings.save();
+                            self.banner = None;
+                        }
+                    }
+                    BannerKind::UpdateInFlight => {
+                        ui.spinner();
+                    }
+                    BannerKind::UpdateReady => {
+                        ui.spinner();
+                    }
                 }
             });
         });

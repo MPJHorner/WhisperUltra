@@ -126,6 +126,26 @@ fn worker_main(
             WorkerCommand::SettingsChanged(new) => {
                 transcriber.update_settings(&new);
             }
+            WorkerCommand::PerformUpdate { dmg_url } => {
+                let _ = event_tx.send(WorkerEvent::UpdateStage(
+                    whisper_ultra::UpdateStage::Downloading,
+                ));
+                match updater::perform_update(&dmg_url) {
+                    Ok(()) => {
+                        let _ = event_tx
+                            .send(WorkerEvent::UpdateStage(whisper_ultra::UpdateStage::Ready));
+                        // Give the GUI a beat to render "Quitting to apply
+                        // update…" before we tear down.
+                        thread::sleep(Duration::from_millis(400));
+                        break;
+                    }
+                    Err(e) => {
+                        let _ = event_tx.send(WorkerEvent::Error(format!("update failed: {e:#}")));
+                        let _ = event_tx
+                            .send(WorkerEvent::UpdateStage(whisper_ultra::UpdateStage::Failed));
+                    }
+                }
+            }
             WorkerCommand::Shutdown => break,
         }
     }

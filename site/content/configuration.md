@@ -14,14 +14,19 @@ returns you to a known-good state.
 
 ### `hotkey.push_to_talk` &nbsp;(string, default `"Alt+Space"`)
 
-The keystroke combo that triggers recording. Held = recording, released =
-transcribe + paste. See [Quick start]({{base}}/quick-start/) for accepted
-formats.
+The keystroke combo that triggers recording. See [Quick start]({{base}}/quick-start/)
+for accepted formats.
 
-### `hotkey.latch_modifier` &nbsp;(string | null, default `"Alt"`)
+### `hotkey.press_mode` &nbsp;(`"hold"` | `"toggle"`, default `"hold"`)
 
-Double-tapping this modifier within 350 ms toggles hands-free dictation: tap
-twice to start, tap twice to stop. Set to `null` to disable latching.
+How the keystroke is interpreted.
+
+- **`hold`** — press = start recording, release = stop + transcribe.
+  This is the default and what most dictation flows want: explicit
+  boundary, no risk of leaving the mic open by accident.
+- **`toggle`** — first press starts recording, next press stops +
+  transcribes. The release event is ignored. Useful for hands-free
+  dictation where you want to pace yourself without holding the key down.
 
 ### `model` &nbsp;(`"standard"` | `"large"`, default `"standard"`)
 
@@ -53,7 +58,7 @@ Whisper Ultra writes this back when you dismiss the banner so we don't nag.
 {
   "hotkey": {
     "push_to_talk": "F13",
-    "latch_modifier": "Alt"
+    "press_mode": "hold"
   },
   "model": "standard",
   "auto_paste": true,

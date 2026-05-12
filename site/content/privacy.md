@@ -11,11 +11,15 @@ Short version:
   paste all happen locally.
 - **No telemetry.** We don't ship a crash reporter, an analytics SDK, or a
   "phone home" anything.
-- **One networked feature exists**: an update check that hits the GitHub
-  Releases API (`api.github.com`) at startup and once a day after that. It
-  sends a `User-Agent: WhisperUltra/<version>` header and your IP, the same as
-  any HTTP request would. Disable in code by removing the updater thread; we
-  don't expose a setting yet because we'd rather you stay on the latest.
+- **Two networked features exist**, both in [`src/updater.rs`]({{repo}}/blob/main/src/updater.rs):
+  1. **Update check** — `GET https://api.github.com/repos/MPJHorner/WhisperUltra/releases/latest`
+     at startup and once a day after that. Sends a `User-Agent: WhisperUltra/<version>`
+     header and your IP, like any HTTP request.
+  2. **Update download** — only when you click **Update now** in the banner.
+     Downloads the universal `.dmg` asset from GitHub Releases, hands it to
+     a detached shell helper that swaps `/Applications/Whisper Ultra.app`
+     after the running process exits, then relaunches. Source is auditable
+     and the shell helper itself is logged to `cache/self-update.sh`.
 
 ## What's on disk
 

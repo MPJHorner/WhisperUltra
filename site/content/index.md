@@ -58,7 +58,7 @@ layout: home
     </div>
     <div class="feature">
       <h3><span class="feature-icon">🔒</span> 100% on-device</h3>
-      <p>No SaaS in the middle. The only networked feature is a once-a-day GitHub Releases poll for update notifications — readable in <a href="https://github.com/MPJHorner/WhisperUltra/blob/main/src/updater.rs"><code>src/updater.rs</code></a>.</p>
+      <p>No SaaS in the middle. The only networked features are a once-a-day GitHub Releases poll and (when you click <strong>Update now</strong>) the universal <code>.dmg</code> download. Both readable in <a href="https://github.com/MPJHorner/WhisperUltra/blob/main/src/updater.rs"><code>src/updater.rs</code></a>.</p>
     </div>
     <div class="feature">
       <h3><span class="feature-icon">📦</span> Self-provisioning</h3>

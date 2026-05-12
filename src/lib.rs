@@ -37,7 +37,20 @@ pub enum WorkerEvent {
     /// Transcriber failed; HUD should show the error briefly.
     Error(String),
     /// Update checker found a newer release.
-    UpdateAvailable { version: String, url: String },
+    UpdateAvailable(updater::ReleaseInfo),
+    /// Self-update progressed to a stage worth surfacing in the UI.
+    UpdateStage(UpdateStage),
+}
+
+/// Progress states the GUI surfaces while a self-update is in flight.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateStage {
+    /// Downloading the .dmg.
+    Downloading,
+    /// Helper script spawned; the app should exit so the swap can happen.
+    Ready,
+    /// Update flow failed; banner returns to "Update now" so user can retry.
+    Failed,
 }
 
 /// One command sent from the GUI to the worker side.
@@ -51,6 +64,10 @@ pub enum WorkerCommand {
     CancelRecording,
     /// Reload settings (e.g. hotkey changed).
     SettingsChanged(settings::PersistentSettings),
+    /// Download the universal .dmg from the given URL and stage the
+    /// swap-and-relaunch helper. The worker sends `Ready` back to the GUI
+    /// when the helper is detached and the app should now exit.
+    PerformUpdate { dmg_url: String },
     /// Shut down the worker thread.
     Shutdown,
 }
