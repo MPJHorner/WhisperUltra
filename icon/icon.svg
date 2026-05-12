@@ -1,37 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="174" y1="84" x2="858" y2="950" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8d45ff"/>
-      <stop offset="0.53" stop-color="#4426d9"/>
-      <stop offset="1" stop-color="#146cff"/>
+    <linearGradient id="bg" x1="120" y1="96" x2="904" y2="928" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9b5cff"/>
+      <stop offset="1" stop-color="#312e81"/>
     </linearGradient>
-    <linearGradient id="voice" x1="318" y1="214" x2="690" y2="836" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.48" stop-color="#f7f9ff"/>
-      <stop offset="1" stop-color="#dce6ff"/>
-    </linearGradient>
-    <linearGradient id="sheen" x1="330" y1="235" x2="528" y2="618" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="softShade" cx="424" cy="612" r="250" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#7a88ff" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="#7a88ff" stop-opacity="0"/>
-    </radialGradient>
   </defs>
-
   <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
-
-  <path d="M622 358C676 408 676 500 622 550" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-opacity="0.9"/>
-  <path d="M690 290C784 376 784 532 690 618" fill="none" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-opacity="0.62"/>
-  <path d="M756 226C892 352 892 556 756 682" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-opacity="0.36"/>
-
-  <path d="M242 492C242 603 322 700 424 700C526 700 606 603 606 492" fill="none" stroke="url(#voice)" stroke-width="46" stroke-linecap="round"/>
-  <path d="M424 690V802" fill="none" stroke="url(#voice)" stroke-width="48" stroke-linecap="round"/>
-  <path d="M306 824H542" fill="none" stroke="url(#voice)" stroke-width="50" stroke-linecap="round"/>
-
-  <path d="M424 208C486 208 536 258 536 320V544C536 606 486 656 424 656C362 656 312 606 312 544V320C312 258 362 208 424 208Z" fill="url(#voice)"/>
-  <path d="M340 512C365 574 483 574 508 512V546C508 592 470 628 424 628C378 628 340 592 340 546Z" fill="url(#softShade)"/>
-  <path d="M350 322C350 278 383 242 424 242C393 255 374 286 374 324V520C374 558 391 592 418 610C379 606 350 570 350 528Z" fill="url(#sheen)"/>
-  <ellipse cx="424" cy="296" rx="70" ry="46" fill="#ffffff" opacity="0.16"/>
+  <g fill="#ffffff">
+    <rect x="336" y="392" width="72" height="240" rx="36"/>
+    <rect x="456" y="302" width="72" height="420" rx="36"/>
+    <rect x="576" y="360" width="72" height="304" rx="36"/>
+    <rect x="696" y="432" width="72" height="160" rx="36"/>
+  </g>
 </svg>
